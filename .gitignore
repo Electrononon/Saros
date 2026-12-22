@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project: raw weather downloads
+data/raw/
+
+# macOS folder settings
+.DS_Store
