@@ -67,3 +67,28 @@ SELECT eclipse_date,
            ORDER BY past_pct DESC, totality_seconds DESC, spot_number
        ) AS history_rank
 FROM percentages;
+
+-- Whether the sky was clear at each spot on the eclipse day itself, in each year.
+CREATE OR REPLACE VIEW eclipse_day_sky AS
+SELECT eclipse_date, 
+       site_id, 
+       EXTRACT(YEAR FROM weather_date) AS year, 
+       sky
+FROM daily_sky
+WHERE EXTRACT(MONTH FROM weather_date) = EXTRACT(MONTH FROM eclipse_date)
+  AND EXTRACT(DAY FROM weather_date) = EXTRACT(DAY FROM eclipse_date);
+
+-- The spot with the longest totality for each eclipse. Ties go to the lower spot number.
+CREATE OR REPLACE VIEW longest_spots AS
+WITH numbered AS (
+    SELECT eclipse_date,
+           site_id,
+           ROW_NUMBER() OVER (
+               PARTITION BY eclipse_date
+               ORDER BY totality_seconds DESC, spot_number
+           ) AS totality_rank
+    FROM sites
+)
+SELECT eclipse_date, site_id
+FROM numbered
+WHERE totality_rank = 1;
