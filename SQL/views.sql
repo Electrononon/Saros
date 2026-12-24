@@ -1,0 +1,69 @@
+-- Views for the backtest, with each one building on the view above it.
+
+-- Whether the sky was clear at one spot on one day, at the hour nearest totality.
+-- Clear means low cloud <= 15% and mid cloud <= 15%, with any amount of high cloud.
+CREATE OR REPLACE VIEW daily_sky AS
+SELECT s.eclipse_date, 
+       s.site_id, 
+       (c.hour_at AT TIME ZONE 'UTC')::date AS weather_date, 
+       CASE
+            WHEN c.low_cloud_cover > 15 THEN 'not clear'
+            WHEN c.mid_cloud_cover > 15 THEN 'not clear'
+            WHEN c.low_cloud_cover IS NULL OR mid_cloud_cover IS NULL THEN 'unknown'
+            ELSE 'clear'
+       END AS sky
+FROM sites as s
+JOIN cloud_history as c
+ON c.site_id = s.site_id
+AND EXTRACT(HOUR FROM c.hour_at AT TIME ZONE 'UTC') = EXTRACT(HOUR FROM (s.mid_totality_at + INTERVAL '30 minutes') AT TIME ZONE 'UTC');
+
+-- How many of the 14 days were clear at one spot in one year.
+CREATE OR REPLACE VIEW yearly_sky AS
+SELECT eclipse_date, 
+       site_id, 
+       EXTRACT(YEAR FROM weather_date) AS year, 
+       COUNT(CASE WHEN sky = 'clear' THEN 1 END) AS clear_days, 
+       COUNT(CASE WHEN sky <> 'unknown' THEN 1 END) AS known_days
+FROM daily_sky
+GROUP BY eclipse_date, site_id, EXTRACT(YEAR FROM weather_date);
+
+-- Total clear days at one spot in all earlier years.
+CREATE OR REPLACE VIEW spot_history AS
+SELECT eclipse_date, 
+       site_id, 
+       year, 
+       SUM(clear_days) OVER (
+          PARTITION BY site_id
+          ORDER BY year
+          ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+      ) AS past_clear,
+       SUM(known_days) OVER (
+          PARTITION BY site_id
+          ORDER BY year
+          ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+      ) AS past_known
+FROM yearly_sky;
+
+-- The 20 spots of each eclipse ranked by past clear-sky chance, for each year from 1995.
+CREATE OR REPLACE VIEW ranked_spots AS
+WITH percentages AS (
+     SELECT h.eclipse_date,
+            h.year,
+            h.site_id,
+            s.spot_number,
+            s.totality_seconds,
+            100.0 * h.past_clear / NULLIF(h.past_known, 0) AS past_pct
+     FROM spot_history AS h
+     JOIN sites AS s
+     ON h.site_id = s.site_id 
+     WHERE h.year >= 1995
+)
+SELECT eclipse_date,
+       year,
+       site_id,
+       past_pct,
+       ROW_NUMBER() OVER (
+           PARTITION BY eclipse_date, year
+           ORDER BY past_pct DESC, totality_seconds DESC, spot_number
+       ) AS history_rank
+FROM percentages;
