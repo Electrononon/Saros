@@ -92,3 +92,21 @@ WITH numbered AS (
 SELECT eclipse_date, site_id
 FROM numbered
 WHERE totality_rank = 1;
+
+-- Whether the sky was clear on the eclipse day at two spots, for each eclipse and year:
+-- the one that was clear most often in earlier years, and the one with the longest totality.
+CREATE OR REPLACE VIEW backtest AS
+SELECT p.eclipse_date,
+       p.year,
+       p.site_id AS history_site,
+       h.sky AS history_sky,
+       l.site_id AS longest_site,
+       t.sky AS longest_sky
+FROM ranked_spots AS p
+JOIN longest_spots AS l
+  ON l.eclipse_date = p.eclipse_date
+JOIN eclipse_day_sky AS h
+  ON h.site_id = p.site_id AND h.year = p.year
+JOIN eclipse_day_sky AS t
+  ON t.site_id = l.site_id AND t.year = p.year
+WHERE p.history_rank = 1;
