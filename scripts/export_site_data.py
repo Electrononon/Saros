@@ -6,9 +6,7 @@ import psycopg
 def get_spots(conn):
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT c.eclipse_date, c.chance_rank, c.spot_number,
-                s.latitude, s.longitude, s.totality_seconds,
-                ROUND(c.clear_pct, 1) AS clear_pct
+            SELECT c.eclipse_date, c.chance_rank, c.spot_number, s.latitude, s.longitude, s.totality_seconds, ROUND(c.clear_pct, 1) AS clear_pct
             FROM spot_chances AS c
             JOIN sites AS s
             ON c.site_id = s.site_id
@@ -30,13 +28,46 @@ def get_spots(conn):
 
     return spots
 
+# Return all 300 tests as a list of dictionaries: each method's spot and its sky.
+def get_tests(conn):
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT b.eclipse_date, b.year, b.history_sky, b.longest_sky, h.spot_number AS history_spot, l.spot_number AS longest_spot
+            FROM backtest AS b
+            JOIN sites as h
+            ON b.history_site = h.site_id
+            JOIN sites as l
+            ON b.longest_site = l.site_id
+            ORDER BY b.eclipse_date, b.year;
+        """)
+        rows = cur.fetchall()
+    
+    tests = []
+    for eclipse_date, year, history_sky, longest_sky, history_spot, longest_spot in rows:
+        tests.append({
+            "eclipse_date": str(eclipse_date),
+            "year": int(year),
+            "history_sky": history_sky,
+            "longest_sky": longest_sky,
+            "history_spot": history_spot,
+            "longest_spot": longest_spot
+        })
+    
+    return tests
+
+
 if __name__ == "__main__":
     with psycopg.connect("host=localhost dbname=eclipse") as conn:
         spots = get_spots(conn)
+        tests = get_tests(conn)
 
     # Save the spots where the website can read them
     os.makedirs("site/data", exist_ok=True)
     with open("site/data/spots.json", "w") as file:
         json.dump(spots, file)
+    
+    with open("site/data/tests.json", "w") as file:
+        json.dump(tests, file)
 
     print(f"Saved {len(spots)} spots")
+    print(f"Saved {len(tests)} tests")
