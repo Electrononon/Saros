@@ -76,7 +76,7 @@ SELECT eclipse_date,
        sky
 FROM daily_sky
 WHERE EXTRACT(MONTH FROM weather_date) = EXTRACT(MONTH FROM eclipse_date)
-  AND EXTRACT(DAY FROM weather_date) = EXTRACT(DAY FROM eclipse_date);
+AND EXTRACT(DAY FROM weather_date) = EXTRACT(DAY FROM eclipse_date);
 
 -- The spot with the longest totality for each eclipse. Ties go to the lower spot number.
 CREATE OR REPLACE VIEW longest_spots AS
@@ -104,11 +104,11 @@ SELECT p.eclipse_date,
        t.sky AS longest_sky
 FROM ranked_spots AS p
 JOIN longest_spots AS l
-  ON l.eclipse_date = p.eclipse_date
+ON l.eclipse_date = p.eclipse_date
 JOIN eclipse_day_sky AS h
-  ON h.site_id = p.site_id AND h.year = p.year
+ON h.site_id = p.site_id AND h.year = p.year
 JOIN eclipse_day_sky AS t
-  ON t.site_id = l.site_id AND t.year = p.year
+ON t.site_id = l.site_id AND t.year = p.year
 WHERE p.history_rank = 1;
 
 -- Each spot's chance of a clear sky using all 40 years, ranked within its eclipse.
@@ -137,3 +137,42 @@ SELECT eclipse_date,
           ORDER BY clear_pct DESC, totality_seconds DESC
        ) AS chance_rank
 FROM clear_percentages;
+
+-- Compute distance between two coordinates, in kilometers.
+CREATE OR REPLACE FUNCTION distance_km(lat1 NUMERIC, lon1 NUMERIC, lat2 NUMERIC, lon2 NUMERIC)
+RETURNS NUMERIC
+LANGUAGE SQL IMMUTABLE
+AS $$
+    SELECT CAST(2 * 6371 * ASIN(SQRT(
+        POWER(SIN(RADIANS(lat2 - lat1) / 2), 2)
+        + COS(RADIANS(lat1)) * COS(RADIANS(lat2)) * POWER(SIN(RADIANS(lon2 - lon1) / 2), 2)
+    )) AS NUMERIC)
+$$;
+
+-- Each town's chance of a clear sky, estimated from its two nearest viewing spots.
+CREATE OR REPLACE VIEW place_chances AS
+WITH spot_distances AS (
+       SELECT p.place_id, 
+              c.clear_pct, 
+              distance_km(s.latitude, s.longitude, p.latitude, p.longitude) AS km
+       FROM places as p
+       JOIN sites as s
+       ON s.eclipse_date = p.eclipse_date
+       JOIN spot_chances as c
+       ON s.site_id = c.site_id),
+ranked_distances AS (
+       SELECT place_id, 
+              clear_pct, 
+              km, 
+              ROW_NUMBER() OVER (
+                     PARTITION BY place_id
+                     ORDER BY km
+              ) AS distance_rank
+       FROM spot_distances
+)
+SELECT place_id, 
+       SUM(clear_pct / GREATEST(km, 1)) / SUM(1 / GREATEST(km, 1)) AS clear_pct,
+       MIN(km) AS nearest_km
+FROM ranked_distances
+WHERE distance_rank <= 2
+GROUP BY place_id;

@@ -28,6 +28,7 @@ def get_spots(conn):
 
     return spots
 
+
 # Return all 300 tests as a list of dictionaries: each method's spot and its sky.
 def get_tests(conn):
     with conn.cursor() as cur:
@@ -56,10 +57,39 @@ def get_tests(conn):
     return tests
 
 
+# Return every town inside a path as a list of dictionaries, with its estimated chance of a clear sky.
+def get_places(conn):
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT p.eclipse_date, p.name, p.country, p.latitude, p.longitude, p.totality_seconds, ROUND(c.clear_pct, 1) AS clear_pct, ROUND(c.nearest_km, 0) AS nearest_km
+            FROM places as p
+            JOIN place_chances as c
+            ON p.place_id = c.place_id
+            ORDER BY p.eclipse_date, p.place_id;
+        """)
+        rows = cur.fetchall()
+
+    places = []
+    for eclipse_date, name, country, latitude, longitude, totality_seconds, clear_pct, nearest_km in rows:
+        places.append({
+            "eclipse_date": str(eclipse_date),
+            "name": name,
+            "country": country,
+            "latitude": float(latitude),
+            "longitude": float(longitude),
+            "totality_seconds": float(totality_seconds),
+            "clear_pct": float(clear_pct),
+            "nearest_km": int(nearest_km)
+        })
+    
+    return places
+
+
 if __name__ == "__main__":
     with psycopg.connect("host=localhost dbname=eclipse") as conn:
         spots = get_spots(conn)
         tests = get_tests(conn)
+        places = get_places(conn)
 
     # Save the spots where the website can read them
     os.makedirs("site/data", exist_ok=True)
@@ -69,5 +99,9 @@ if __name__ == "__main__":
     with open("site/data/tests.json", "w") as file:
         json.dump(tests, file)
 
+    with open("site/data/places.json", "w") as file:
+        json.dump(places, file)
+
     print(f"Saved {len(spots)} spots")
     print(f"Saved {len(tests)} tests")
+    print(f"Saved {len(places)} places")
