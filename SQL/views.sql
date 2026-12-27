@@ -110,3 +110,30 @@ JOIN eclipse_day_sky AS h
 JOIN eclipse_day_sky AS t
   ON t.site_id = l.site_id AND t.year = p.year
 WHERE p.history_rank = 1;
+
+-- Each spot's chance of a clear sky using all 40 years, ranked within its eclipse.
+CREATE OR REPLACE VIEW spot_chances AS
+WITH clear_percentages AS (
+     SELECT s.site_id,
+            s.eclipse_date,
+            s.spot_number,
+            s.totality_seconds,
+            100.0 * SUM(y.clear_days) / NULLIF(SUM(y.known_days), 0) AS clear_pct
+     FROM sites AS s
+     JOIN yearly_sky AS y
+     ON s.site_id = y.site_id
+     GROUP BY s.site_id,
+            s.eclipse_date,
+            s.spot_number,
+            s.totality_seconds
+)
+SELECT eclipse_date,
+       site_id,
+       spot_number,
+       totality_seconds,
+       clear_pct,
+       ROW_NUMBER() OVER (
+          PARTITION BY eclipse_date
+          ORDER BY clear_pct DESC, totality_seconds DESC
+       ) AS chance_rank
+FROM clear_percentages;
