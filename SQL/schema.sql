@@ -1,4 +1,4 @@
--- 
+-- The total solar eclipses in this project, and the regions each path crosses.
 CREATE TABLE eclipses (
     eclipse_date      DATE PRIMARY KEY,
     region            TEXT NOT NULL
@@ -26,3 +26,14 @@ CREATE TABLE cloud_history (
     PRIMARY KEY (site_id, hour_at)
 );
 
+-- Towns inside an eclipse's path, used to suggest places to go.
+CREATE TABLE places (
+    place_id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    eclipse_date      DATE NOT NULL REFERENCES eclipses (eclipse_date),
+    name              TEXT NOT NULL,
+    country           TEXT NOT NULL,
+    latitude          NUMERIC(8,5) NOT NULL,
+    longitude         NUMERIC(8,5) NOT NULL,
+    totality_seconds  NUMERIC(4,1) NOT NULL,
+    UNIQUE (eclipse_date, latitude, longitude)
+);
