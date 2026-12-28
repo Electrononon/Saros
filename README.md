@@ -145,8 +145,8 @@ To view the website without rebuilding the data, skip to step 5. The exported da
 
 ```bash
 createdb eclipse
-psql eclipse -f sql/schema.sql
-psql eclipse -f sql/eclipses.sql
+psql eclipse -f SQL/schema.sql
+psql eclipse -f SQL/eclipses.sql
 psql eclipse -c "\copy sites (eclipse_date, spot_number, latitude, longitude, mid_totality_at, totality_seconds) FROM 'data/sites.csv' CSV HEADER"
 psql eclipse -c "\copy places (eclipse_date, name, country, latitude, longitude, totality_seconds) FROM 'data/places.csv' CSV HEADER"
 ```
@@ -162,8 +162,8 @@ python scripts/load_weather.py
 ### 4. Run the analysis and tests
 
 ```bash
-psql eclipse -f sql/views.sql
-psql eclipse -f sql/results.sql
+psql eclipse -f SQL/views.sql
+psql eclipse -f SQL/results.sql
 python scripts/bootstrap.py
 psql eclipse -f tests/data_tests.sql
 psql eclipse -f tests/future_weather_test.sql
