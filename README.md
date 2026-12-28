@@ -114,7 +114,7 @@ score = (clear chance)² × √(totality ÷ longest totality on the path) × 0.5
 ### Project structure
 
 ```text
-sql/          Tables, views, results, and predictions
+SQL/          Tables, views, results, and predictions
 tests/        Data checks and the future-weather test
 scripts/      Data download and site export
 data/         Weather spots and towns
