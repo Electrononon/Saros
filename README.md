@@ -26,13 +26,14 @@ Saros has two parts:
 
 | Selection method | Clear sky | Tests |
 |---|---|---|
+| Best single spot in hindsight | 88.3% | 265 of 300 |
 | Clearest past | 83.7% | 251 of 300 |
 | Longest totality | 65.7% | 197 of 300 |
+| Typical spot (average of all 20) | 51.5% | 3,091 of 6,000 |
 
-Choosing the spot with the clearest past produced a clear sky 18.0 percentage points more often (95% confidence interval: 6.7 to 31.3). It performed better on 6 of the 10 eclipse paths and tied on the other 4. Under a stricter definition of a clear sky, the advantage was 20.3 percentage points.
+Choosing the spot with the clearest past produced a clear sky 18.0 percentage points more often than choosing the longest totality (95% confidence interval: 6.7 to 31.3). The interval is wide because the backtest covers only 10 paths. Past clouds performed better on 6 of those paths and tied on the other 4. Under a stricter definition of a clear sky, the advantage was 20.3 percentage points.
 
-The interval is wide because the backtest covers only 10 paths.
-
+The best single spot in hindsight is the one on each path that was clear most often during the test years. It can only be known afterward, so it serves as an upper reference point. Compared with a typical spot, choosing by past clouds recovered 87% of the possible improvement: (83.7 − 51.5) ÷ (88.3 − 51.5).
 ### Results by eclipse
 
 The chart shows the number of clear-sky years out of 30 for each eclipse path.

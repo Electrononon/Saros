@@ -29,3 +29,8 @@ SELECT eclipse_date,
 FROM backtest
 GROUP BY eclipse_date
 ORDER BY eclipse_date;
+
+-- How often a typical spot and the best spot in hindsight had a clear sky, across all eclipses.
+SELECT ROUND(AVG(typical_pct), 1) AS typical_pct,
+       ROUND(AVG(best_pct), 1) AS best_pct
+FROM baselines;

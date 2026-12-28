@@ -1,7 +1,8 @@
 -- The total solar eclipses in this project, and the regions each path crosses.
 CREATE TABLE eclipses (
     eclipse_date      DATE PRIMARY KEY,
-    region            TEXT NOT NULL
+    region            TEXT NOT NULL,
+    in_backtest       BOOLEAN NOT NULL
 );
 
 -- Viewing spots on an eclipse's central line.

@@ -95,6 +95,7 @@ WHERE totality_rank = 1;
 
 -- Whether the sky was clear on the eclipse day at two spots, for each eclipse and year:
 -- the one that was clear most often in earlier years, and the one with the longest totality.
+-- Only uses the eclipses that are part of the backtest.
 CREATE OR REPLACE VIEW backtest AS
 SELECT p.eclipse_date,
        p.year,
@@ -109,7 +110,10 @@ JOIN eclipse_day_sky AS h
 ON h.site_id = p.site_id AND h.year = p.year
 JOIN eclipse_day_sky AS t
 ON t.site_id = l.site_id AND t.year = p.year
-WHERE p.history_rank = 1;
+JOIN eclipses AS e
+ON e.eclipse_date = p.eclipse_date
+WHERE p.history_rank = 1
+AND e.in_backtest;
 
 -- Each spot's chance of a clear sky using all 40 years, ranked within its eclipse.
 CREATE OR REPLACE VIEW spot_chances AS
@@ -176,3 +180,25 @@ SELECT place_id,
 FROM ranked_distances
 WHERE distance_rank <= 2
 GROUP BY place_id;
+
+-- How often the sky was clear at a typical spot and at the best spot, for each eclipse.
+-- The best spot is picked in hindsight, so it's a limit to compare with, not a real method.
+CREATE OR REPLACE VIEW baselines AS
+WITH spot_rates AS (
+    -- How often the sky was clear on eclipse day at each spot, from 1995 to 2024
+    SELECT d.eclipse_date,
+           d.site_id,
+           100.0 * COUNT(CASE WHEN d.sky = 'clear' THEN 1 END) / NULLIF(COUNT(*), 0) AS clear_pct
+    FROM eclipse_day_sky AS d
+    JOIN eclipses AS e
+    ON d.eclipse_date = e.eclipse_date
+    WHERE e.in_backtest
+    AND d.year >= 1995
+    GROUP BY d.eclipse_date, d.site_id
+)
+SELECT eclipse_date,
+       ROUND(AVG(clear_pct), 1) AS typical_pct,
+       ROUND(MAX(clear_pct), 1) AS best_pct
+FROM spot_rates
+GROUP BY eclipse_date
+ORDER BY eclipse_date;
