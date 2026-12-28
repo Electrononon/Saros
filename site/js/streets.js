@@ -7,8 +7,8 @@ const STREETS_SHOW = 12000;   // Show the streets once the globe's radius is thi
 const STREETS_LOAD = STREETS_SHOW / 2;  // Start loading them a little before that
 const STREETS_WAIT = 12000;   // Give up if nothing has arrived after this many milliseconds
 
-const ROAD_COLOR = "#5b4672";
-const BIG_ROAD_COLOR = "#8a6f9f";
+const ROAD_COLOR = "#4b3c5c";
+const BIG_ROAD_COLOR = "#725b84";
 const NAME = ["coalesce", ["get", "name_en"], ["get", "name:latin"], ["get", "name"]];
 
 // Make a width or text size that grows from one zoom level to another
@@ -38,7 +38,7 @@ function placeNames(id, classes, size, color, minzoom) {
         minzoom,
         filter: ["match", ["get", "class"], classes, true, false],
         layout: { "text-field": NAME, "text-font": ["Noto Sans Regular"], "text-size": size, "text-max-width": 8 },
-        paint: { "text-color": color, "text-halo-color": "#0b0711", "text-halo-width": 1.4 },
+        paint: { "text-color": color, "text-halo-color": "#07050a", "text-halo-width": 1.4 },
     };
 }
 
@@ -53,28 +53,28 @@ function streetStyle() {
         glyphs: LETTERS,
         sources: { streets: { type: "vector", url: TILES } },
         layers: [
-            { id: "land", type: "background", paint: { "background-color": "#21172e" } },
-            area("woods", "landcover", "#251c33", ["==", ["get", "class"], "wood"]),
-            area("parks", "park", "#281e37"),
-            area("water", "water", "#0e0916"),
+            { id: "land", type: "background", paint: { "background-color": "#150f1c" } },
+            area("woods", "landcover", "#17121f", ["==", ["get", "class"], "wood"]),
+            area("parks", "park", "#191321"),
+            area("water", "water", "#09060d"),
             {
                 id: "rivers", type: "line", source: "streets", "source-layer": "waterway",
-                paint: { "line-color": "#0e0916", "line-width": growing(8, 0.8, 16, 5) },
+                paint: { "line-color": "#09060d", "line-width": growing(8, 0.8, 16, 5) },
             },
-            { ...area("buildings", "building", "#2f2240"), minzoom: 13 },
-            roads("small-roads", ["minor", "service", "track"], "#46355a", growing(12, 0.5, 18, 12), 12),
+            { ...area("buildings", "building", "#1d1627"), minzoom: 13 },
+            roads("small-roads", ["minor", "service", "track"], "#3a2d49", growing(12, 0.5, 18, 12), 12),
             roads("roads", ["primary", "secondary", "tertiary"], ROAD_COLOR, growing(8, 0.6, 18, 18), 8),
             roads("big-roads", ["motorway", "trunk"], BIG_ROAD_COLOR, growing(6, 0.8, 18, 22), 5),
-            roads("railways", ["rail"], "#3f3052", 1, 11),
+            roads("railways", ["rail"], "#342942", 1, 11),
             {
                 id: "borders", type: "line", source: "streets", "source-layer": "boundary",
                 filter: ["all", ["<=", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]],
-                paint: { "line-color": "#7a6390", "line-width": 1, "line-dasharray": [3, 2] },
+                paint: { "line-color": "#655475", "line-width": 1, "line-dasharray": [3, 2] },
             },
             {
                 id: "road-names", type: "symbol", source: "streets", "source-layer": "transportation_name", minzoom: 13,
                 layout: { "symbol-placement": "line", "text-field": NAME, "text-font": ["Noto Sans Regular"], "text-size": 12 },
-                paint: { "text-color": "#cdbbdc", "text-halo-color": "#21172e", "text-halo-width": 1.4 },
+                paint: { "text-color": "#cdbbdc", "text-halo-color": "#150f1c", "text-halo-width": 1.4 },
             },
             placeNames("village-names", ["village", "suburb"], 12, "#c4b2d4", 11),
             placeNames("town-names", ["town"], 13, "#d6c6e2", 8),

@@ -429,19 +429,19 @@ class Globe {
         }
 
         // The sea, land and borders
-        this.circle(ctx, x, y, radius, "#0e0916");
+        this.circle(ctx, x, y, radius, "#09060d");
         ctx.beginPath();
         shape(this.inView("land", width, height));
-        ctx.fillStyle = "#21172e";
+        ctx.fillStyle = "#150f1c";
         ctx.fill();
-        this.outline(ctx, "#49365e", 0.8);
+        this.outline(ctx, "#413252", 0.8);
         ctx.beginPath();
         shape(this.inView("lakes", width, height));
-        ctx.fillStyle = "#0e0916";
+        ctx.fillStyle = "#09060d";
         ctx.fill();
-        this.outline(ctx, "#49365e", 0.6);
+        this.outline(ctx, "#413252", 0.6);
         this.outlineOf(ctx, shape, this.grid, "rgba(214, 198, 226, 0.06)", 1);
-        this.outlineOf(ctx, shape, this.inView("borders", width, height), "#3b2b4d", 0.9);
+        this.outlineOf(ctx, shape, this.inView("borders", width, height), "#342843", 0.9);
     }
 
     circle(ctx, x, y, radius, color) {
@@ -538,6 +538,41 @@ class Globe {
         return { left: x - size, right: x + right, top: y - size, bottom: y + size };
     }
 
+    // Find where to write the starting city's name, so the pins and the pop-up cover as little of it as possible
+    placeStartName(ctx, x, y, popup) {
+        const busy = this.pins.filter(pin => this.isVisible(pin)).map(pin => this.spaceAround(ctx, pin, 15));
+        if (popup) {
+            busy.push(popup);
+        } else if (this.selected && this.isVisible(this.selected)) {
+            busy.push(this.spaceAround(ctx, this.selected, 18, this.selected.name));
+        }
+
+        // Try the right, left, below, above, and the corners. The first one wins a tie
+        ctx.font = `600 14px ${FONT}`;
+        const length = ctx.measureText(this.start.name).width;
+        const choices = [
+            [x + 18, y + 5], [x - 18 - length, y + 5],
+            [x - length / 2, y + 30], [x - length / 2, y - 20],
+            [x - length, y + 30], [x, y + 30],
+            [x - length, y - 20], [x, y - 20],
+        ];
+        let best = choices[0];
+        let leastCovered = Infinity;
+        for (const [left, bottom] of choices) {
+            let covered = 0;
+            for (const box of busy) {
+                const across = Math.min(left + length + 6, box.right) - Math.max(left - 6, box.left);
+                const down = Math.min(bottom + 7, box.bottom) - Math.max(bottom - 15, box.top);
+                covered += Math.max(0, across) * Math.max(0, down);
+            }
+            if (covered < leastCovered) {
+                best = [left, bottom];
+                leastCovered = covered;
+            }
+        }
+        return best;
+    }
+
     // The weather spots as small dots, and the suggested towns as numbered pins
     drawPlaces(ctx, width, height, streetsShowing) {
         const popup = this.placePopup();
@@ -545,10 +580,17 @@ class Globe {
         if (popup) {
             taken.push(popup);
         }
-        for (const place of [this.start, popup ? null : this.selected]) {
-            if (place && this.isVisible(place)) {
-                taken.push(this.spaceAround(ctx, place, 18, place.name));
-            }
+        if (this.selected && !popup && this.isVisible(this.selected)) {
+            taken.push(this.spaceAround(ctx, this.selected, 18, this.selected.name));
+        }
+        let startName = null;
+        if (this.start && this.isVisible(this.start)) {
+            const [x, y] = this.toScreen(this.start);
+            startName = this.placeStartName(ctx, x, y, popup);
+            const [left, bottom] = startName;
+            const length = ctx.measureText(this.start.name).width;
+            taken.push(this.spaceAround(ctx, this.start, 10));
+            taken.push({ left: left - 6, right: left + length + 6, top: bottom - 15, bottom: bottom + 7 });
         }
         for (const spot of this.spots) {
             if (this.isVisible(spot)) {
@@ -562,12 +604,12 @@ class Globe {
         for (const spot of this.spots) {
             if (this.isVisible(spot)) {
                 const [x, y] = this.toScreen(spot);
-                this.circle(ctx, x, y, 5, "#0b0711");
+                this.circle(ctx, x, y, 5, "#07050a");
                 this.circle(ctx, x, y, 3.5, skyColor(spot.clear_pct));
             }
         }
 
-        if (this.start && this.isVisible(this.start)) {
+        if (startName) {
             const [x, y] = this.toScreen(this.start);
             ctx.beginPath();
             ctx.moveTo(x, y - 8);
@@ -577,15 +619,7 @@ class Globe {
             ctx.closePath();
             ctx.fillStyle = "#ffffff";
             ctx.fill();
-            // Put the name on the left if the pop-up or the selected town's name would cover it
-            ctx.font = `600 14px ${FONT}`;
-            const length = ctx.measureText(this.start.name).width;
-            const other = this.selected && this.toScreen(this.selected);
-            const crowded = popup
-                ? popup.left < x + length + 24 && popup.right > x && popup.top < y + 14 && popup.bottom > y - 14
-                : other && Math.abs(other[1] - y) < 24 && Math.abs(other[0] - x) < 120;
-            const shift = crowded ? -26 - length : 14;
-            this.label(ctx, this.start.name, x + shift, y + 5, width);
+            this.label(ctx, this.start.name, startName[0], startName[1], width);
         }
 
         // Draw the first pins last, so they stay on top
@@ -612,9 +646,9 @@ class Globe {
     drawPin(ctx, pin) {
         const [x, y] = this.toScreen(pin);
         const selected = pin === this.selected;
-        this.circle(ctx, x, y, selected ? 17 : 13, selected ? "#ffffff" : "#0b0711");
+        this.circle(ctx, x, y, selected ? 17 : 13, selected ? "#ffffff" : "#07050a");
         if (selected) {
-            this.circle(ctx, x, y, 14.5, "#0b0711");
+            this.circle(ctx, x, y, 14.5, "#07050a");
         }
         this.circle(ctx, x, y, selected ? 12.5 : 11, skyColor(pin.clear_pct));
         if (pin.number) {
