@@ -53,7 +53,8 @@ header { position: fixed; z-index: 3; left: 24px; right: 24px; top: 12px; displa
 header a, header button { pointer-events: auto; padding: 11px 0; text-decoration: none; font-weight: 500; color: var(--soft); }
 header a:hover, header button:hover { color: var(--text); }
 header nav { display: flex; gap: 24px; }
-#home { font-size: 24px; font-weight: 700; color: var(--text); padding: 6px 0; }
+#home { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; color: var(--text); padding: 6px 0; }
+#home img { width: 26px; height: 26px; }
 
 /* Opening screen */
 #intro { position: fixed; left: 0; right: 0; top: clamp(76px, 12vh, 112px); padding: 0 20px; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; z-index: 2; }
@@ -100,6 +101,11 @@ header nav { display: flex; gap: 24px; }
 }
 #results h2 { font-size: 16px; font-weight: 600; margin: 10px 0 4px; }
 #results p { color: var(--soft); font-size: 14px; }
+.start-view { display: flex; gap: 14px; align-items: center; margin: 10px 0 4px; }
+.start-view:has(.warning) { align-items: flex-start; }
+.start-view svg { width: 44px; height: 44px; flex: none; }
+.start-view strong { font-weight: 600; }
+#results .warning { color: var(--text); margin-top: 4px; }
 .columns { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); margin-top: 6px; }
 .place { width: calc(100% + 16px); margin: 0 -8px; min-height: 54px; border-radius: 8px; padding: 6px 8px; text-align: left; display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; }
 .place:hover { background: #211632; }

@@ -6,6 +6,8 @@ const BIG_CITY = 100000;
 const NEAR_CITY_KM = 150;
 const STREET_SIZE = 900000;  // How big the globe gets when showing a town's streets
 const WIDE_SCREEN = "(min-width: 1001px)";
+const SAME_PLACE_KM = 1;
+const NEARLY_TOTAL = 90;  // From this % covered, say plainly that it still misses totality
 const ROUGH_KM = 150;  // Further than this from a weather spot, a town's estimate is rough
 
 const $ = id => document.getElementById(id);
@@ -76,6 +78,9 @@ function updateResults(moveGlobe = true) {
 function showGroups(groups) {
     const results = $("results");
     results.replaceChildren();
+    if (state.start) {
+        results.append(makeStartView());
+    }
 
     for (const group of groups) {
         const countries = new Set(group.towns.map(town => town.country));
@@ -85,8 +90,13 @@ function showGroups(groups) {
             results.append(make("h2", `Best in ${withThe(state.start.country)}`));
         } else if (group.kind === "missed") {
             const { name, country, km } = group.closest;
-            results.append(make("h2", `Totality misses ${withThe(state.start.country)}`));
-            results.append(make("p", `The nearest town that gets it is ${name}, ${country}, ${formatDistance(km)} away.`));
+            if (countryGetsTotality(state.start.country)) {
+                results.append(make("h2", `No towns to suggest in ${withThe(state.start.country)}`));
+                results.append(make("p", "Part of it is in the path, but there's no cloud data for that part."));
+            } else {
+                results.append(make("h2", `Totality misses ${withThe(state.start.country)}`));
+                results.append(make("p", `The nearest town that gets it is ${name}, ${country}, ${formatDistance(km)} away.`));
+            }
         } else if (group.kind === "abroad") {
             results.append(make("h2", onlyCountry ? `Best in ${withThe(onlyCountry)}` : "Best in other countries"));
             results.append(make("p", "Check travel advice before you go."));
@@ -106,6 +116,47 @@ function showGroups(groups) {
             results.append(makeTownButton(town, !onlyCountry));
         }
     }
+}
+
+// Find what the chosen eclipse looks like from a place
+function viewFrom(place) {
+    const { moments } = data.sky.find(sky => sky.eclipse_date === state.eclipse);
+    return bestView(place, moments);
+}
+
+// Check if any city in a country gets totality, even where there's no cloud data
+function countryGetsTotality(country) {
+    return data.cities.some(city => city.country === country && viewFrom(city)?.share === 1);
+}
+
+// Say what the eclipse looks like from the starting city, with a picture
+function makeStartView() {
+    const view = viewFrom(state.start);
+
+    // A city in the path is also in the list of towns, which has how long totality lasts there
+    const town = forEclipse(data.places).find(place => distanceKm(place, state.start) < SAME_PLACE_KM);
+
+    const box = make("div", "", { class: "start-view" });
+    const words = make("div");
+    words.append(make("strong", `From ${state.start.name}`));
+
+    if (town) {
+        box.append(drawTotality());
+        words.append(make("p", `In the path. Totality lasts ${formatTotality(town.totality_seconds)}.`));
+    } else if (!view) {
+        words.append(make("p", "This eclipse can't be seen from here."));
+    } else if (view.share === 1) {
+        box.append(drawTotality());
+        words.append(make("p", "In the path of totality."));
+    } else {
+        box.append(drawPartial(view));
+        words.append(make("p", `The Moon covers ${formatCovered(view.share)} of the Sun.`));
+        if (Math.round(view.share * 100) >= NEARLY_TOTAL) {
+            words.append(make("p", "This misses totality. You won't see the corona, and the sky won't go fully dark.", { class: "warning" }));
+        }
+    }
+    box.append(words);
+    return box;
 }
 
 // Find the closest big city to a town, to show roughly where it is
@@ -137,7 +188,7 @@ function makeTownButton(town, showCountry) {
     const name = make("strong", showCountry ? `${town.name}, ${town.country}` : town.name);
     const bigCity = bigCityNear(town);
     if (bigCity) {
-        name.append(make("em", ` near ${bigCity}`));
+        name.append(make("em", `, near ${bigCity}`));
     }
     words.append(name, make("small", facts.join(", ")));
 
@@ -618,7 +669,7 @@ function connectControls() {
 }
 
 async function startPage() {
-    const names = ["world", "paths", "spots", "tests", "places", "cities"];
+    const names = ["world", "paths", "sky", "spots", "tests", "places", "cities"];
     const files = await Promise.all(names.map(loadJson));
     names.forEach((name, i) => data[name] = files[i]);
 

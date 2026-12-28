@@ -18,7 +18,7 @@
 </div>
 
 <header>
-  <a href="#" id="home">Saros</a>
+  <a href="#" id="home"><img src="icon.svg">Saros</a> 
   <nav>
     <a href="#map" id="open-map">Map</a>
     <button type="button" id="open-about">About the data</button>
@@ -96,6 +96,7 @@
   <p>Each eclipse path has 20 weather spots. For each one, Saros looks at the clouds in the two weeks around the eclipse date, at the hour of totality, in every year from 1985 to 2024. That makes 560 past days for each spot.</p>
   <p><strong>What counts as clear:</strong> low and middle clouds each cover 15% of the sky or less. Thin, high clouds are allowed.</p>
   <p><strong>Towns are estimates.</strong> A town's chance comes from its two nearest weather spots, and its totality from how close it is to the middle of the path. The path itself can be off by a few kilometers, so if a town is near the edge, check NASA's map before you go.</p>
+  <p><strong>How much of the Sun is covered:</strong> for your starting city, Saros shows the most the Moon covers while the Sun is up. It's measured by area.</p>
   <p><strong>These are chances, not promises.</strong> A town with a 30% chance can still get a perfect view, and one with 90% can be cloudy on the day. The numbers only show where the sky is clear more often.</p>
   <p><strong>Check a live forecast too.</strong> Use Saros to plan months ahead. In the last few days, follow the weather forecast instead, and be ready to move.</p>
   <p><strong>Protect your eyes.</strong> Wear certified eclipse glasses whenever any part of the Sun is showing.</p>
@@ -109,6 +110,7 @@
 <script src="vendor/d3-geo.min.js"></script>
 <script src="js/score.js"></script>
 <script src="js/search.js"></script>
+<script src="js/partial.js"></script>
 <script src="js/streets.js"></script>
 <script src="js/globe.js"></script>
 <script src="js/app.js"></script>
