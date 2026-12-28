@@ -5,6 +5,7 @@ const MOON_RADIUS = 1736.8;
 const EARTH_RADIUS = 6378.137;
 const EARTH_FLATTENING = 0.00669438;  // The Earth is slightly wider at the equator
 const SUNSET_ANGLE = -0.83;   // The Sun's top edge disappears when its middle is this many degrees below the horizon
+const SMALL_STEP = 1 / 30;    // Two seconds, as part of a minute
 const RADIANS = Math.PI / 180;
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -54,30 +55,55 @@ function moonSide(toSun, toMoon, up) {
     return { right: x / length, above: y / length };
 }
 
-// Find the moment when the most of the Sun is covered, out of every minute of the eclipse.
+// Work out what a place sees at one moment. Returns null if the Sun is down.
+// A moment is six numbers: the Sun's position, then the Moon's
+function viewAt(moment, { position, up }) {
+    const toSun = subtract(moment.slice(0, 3), position);
+    const toMoon = subtract(moment.slice(3, 6), position);
+    const sunKm = Math.hypot(...toSun);
+    const moonKm = Math.hypot(...toMoon);
+
+    const height = Math.asin(dot(toSun, up) / sunKm) / RADIANS;
+    if (height < SUNSET_ANGLE) {
+        return null;
+    }
+
+    const sun = Math.asin(SUN_RADIUS / sunKm);
+    const moon = Math.asin(MOON_RADIUS / moonKm);
+    const gap = Math.acos(Math.min(1, dot(toSun, toMoon) / (sunKm * moonKm)));
+
+    // The Moon's size, distance and side are compared to the Sun, for the drawing
+    return { share: coveredShare(sun, moon, gap), moonSize: moon / sun, gap: gap / sun, side: moonSide(toSun, toMoon, up) };
+}
+
+// Find the moment when the most of the Sun is covered.
 // Returns null if the eclipse can't be seen, because it misses the place or the Sun is down
 function bestView(place, moments) {
-    const { position, up } = placeInSpace(place);
+    const spot = placeInSpace(place);
     let best = null;
+    let bestMinute = 0;
 
-    for (const moment of moments) {
-        const toSun = subtract(moment.slice(0, 3), position);
-        const toMoon = subtract(moment.slice(3, 6), position);
-        const sunKm = Math.hypot(...toSun);
-        const moonKm = Math.hypot(...toMoon);
-
-        const height = Math.asin(dot(toSun, up) / sunKm) / RADIANS;
-        if (height < SUNSET_ANGLE) {
-            continue;
+    for (let i = 0; i < moments.length; i++) {
+        const view = viewAt(moments[i], spot);
+        if (view && view.share > (best ? best.share : 0)) {
+            best = view;
+            bestMinute = i;
         }
+    }
+    if (!best) {
+        return null;
+    }
 
-        const sun = Math.asin(SUN_RADIUS / sunKm);
-        const moon = Math.asin(MOON_RADIUS / moonKm);
-        const gap = Math.acos(Math.min(1, dot(toSun, toMoon) / (sunKm * moonKm)));
-        const share = coveredShare(sun, moon, gap);
-        if (share > (best ? best.share : 0)) {
-            // Save the Moon's size, distance and side compared to the Sun, for the drawing
-            best = { share, moonSize: moon / sun, gap: gap / sun, side: moonSide(toSun, toMoon, up) };
+    // Look again every few seconds around that minute, because totality can be very short
+    const last = moments.length - 1;
+    for (let time = bestMinute - 1; time <= bestMinute + 1; time += SMALL_STEP) {
+        const i = Math.floor(time);
+        if (i >= 0 && i < last) {
+            const between = moments[i].map((value, k) => value + (moments[i + 1][k] - value) * (time - i));
+            const view = viewAt(between, spot);
+            if (view && view.share > best.share) {
+                best = view;
+            }
         }
     }
     return best;
