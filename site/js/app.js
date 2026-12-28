@@ -371,7 +371,7 @@ function pickEclipse(date) {
 // Fill the eclipse menu, with the ones still to come first
 function fillEclipseMenu() {
     const today = new Date().toLocaleDateString("en-CA");
-    const upcoming = make("optgroup", "", { label: "Still to come" });
+    const upcoming = make("optgroup", "", { label: "Some upcoming eclipses" });
     const past = make("optgroup", "", { label: "Some past eclipses" });
 
     const dates = data.paths.map(path => path.eclipse_date).sort();

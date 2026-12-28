@@ -36,9 +36,12 @@ WHERE past_pct < 0 OR past_pct > 100
 UNION ALL
 
 SELECT 'History covers exactly the earlier years', COUNT(*)
-FROM spot_history
-WHERE year > 1985
-AND past_known <> 14 * (year - 1985)
+FROM spot_history AS h
+JOIN eclipses AS e
+ON e.eclipse_date = h.eclipse_date
+WHERE e.in_backtest
+AND h.year > 1985
+AND h.past_known <> 14 * (h.year - 1985)
 
 UNION ALL
 

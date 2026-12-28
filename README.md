@@ -17,7 +17,7 @@ Saros has two parts:
 
 ## Features
 
-- Town recommendations for 10 total solar eclipses between 1999 and 2028
+- Town recommendations for 19 total solar eclipses between 1999 and 2045
 - Maximum coverage of the Sun from any starting city
 - Cloud history for 20 weather spots along each path
 - An interactive map that zooms from the whole globe to street level
@@ -34,6 +34,7 @@ Saros has two parts:
 Choosing the spot with the clearest past produced a clear sky 18.0 percentage points more often than choosing the longest totality (95% confidence interval: 6.7 to 31.3). The interval is wide because the backtest covers only 10 paths. Past clouds performed better on 6 of those paths and tied on the other 4. Under a stricter definition of a clear sky, the advantage was 20.3 percentage points.
 
 The best single spot in hindsight is the one on each path that was clear most often during the test years. It can only be known afterward, so it serves as an upper reference point. Compared with a typical spot, choosing by past clouds recovered 87% of the possible improvement: (83.7 − 51.5) ÷ (88.3 − 51.5).
+
 ### Results by eclipse
 
 The chart shows the number of clear-sky years out of 30 for each eclipse path.
@@ -46,7 +47,7 @@ More detail is available on the [findings page](https://saros-eclipse.vercel.app
 
 ### Backtest
 
-Each of the 10 eclipse paths has 20 weather spots along its center line. For every year from 1995 to 2024, both methods select one spot per path, and the selection is checked against that year's weather on the eclipse's calendar date. This gives 10 paths × 30 years = 300 tests.
+Each of the 10 eclipse paths has 20 weather spots along its center line. For every year from 1995 to 2024, both methods select one spot per path, and the selection is checked against that year's weather on the eclipse's calendar date. This gives 10 paths × 30 years = 300 tests. The 9 eclipses from 2030 to 2045 were added later for the map and are not part of the backtest.
 
 Every path is tested on the same 30 years, regardless of when its eclipse took place. Each test treats the year as if the eclipse had happened then, and uses only the weather before it.
 
@@ -74,7 +75,7 @@ The confidence interval is calculated by bootstrapping the 10 eclipse paths. Tes
 |---|---|
 | `eclipses` | One eclipse |
 | `sites` | One weather spot on an eclipse path |
-| `cloud_history` | Cloud cover at one spot for one hour (about 2.7 million rows) |
+| `cloud_history` | Cloud cover at one spot for one hour (about 5.1 million rows) |
 | `places` | One town in an eclipse path |
 
 The backtest is built as a chain of views. Each view builds on the previous one, from hourly cloud cover to clear days per year, historical totals, ranked spots, and final results.

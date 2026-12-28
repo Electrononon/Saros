@@ -2,7 +2,7 @@ import json
 import os
 import psycopg
 
-# Return all 200 spots as a list of dictionaries, ready to save as JSON.
+# Return every spot as a list of dictionaries, ready to save as JSON.
 def get_spots(conn):
     with conn.cursor() as cur:
         cur.execute("""

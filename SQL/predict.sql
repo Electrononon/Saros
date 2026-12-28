@@ -1,6 +1,6 @@
 -- Show the 5 spots with the best chance of a clear sky for one eclipse.
--- Run command: psql eclipse -v eclipse_date=[eclipse] -f sql/predict.sql
--- E.g. for 2027 eclipse: psql eclipse -v eclipse_date=2027-08-02 -f sql/predict.sql
+-- Run command: psql eclipse -v eclipse_date=[eclipse] -f SQL/predict.sql
+-- E.g. for 2027 eclipse: psql eclipse -v eclipse_date=2027-08-02 -f SQL/predict.sql
 SELECT c.chance_rank, 
        c.spot_number, 
        s.latitude, 

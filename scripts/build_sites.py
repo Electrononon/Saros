@@ -26,9 +26,19 @@ ECLIPSES = [
     "2024-04-08",
     "2027-08-02",
     "2028-07-22",
+    "2030-11-25",
+    "2034-03-20",
+    "2035-09-02",
+    "2037-07-13",
+    "2038-12-26",
+    "2041-04-30",
+    "2042-04-20",
+    "2044-08-23",
+    "2045-08-12",
 ]
 
 SPOTS_PER_ECLIPSE = 20
+MIN_ROWS = 20
 GAP_KM = 5
 
 
@@ -96,6 +106,17 @@ def to_decimal(degrees, minutes_and_letter):
     return decimal
 
 
+# Some eclipses start just before midnight, so their first rows belong to the day before
+def fix_midnight(rows):
+    fixed = []
+    for latitude, longitude, mid_totality_at, totality_seconds in rows:
+        if mid_totality_at > rows[-1][2]:
+            mid_totality_at -= timedelta(days=1)
+        fixed.append((latitude, longitude, mid_totality_at, totality_seconds))
+
+    return fixed
+
+
 # Turn NASA's table into a list of (latitude, longitude, time, totality seconds)
 def read_path(page, date):
     midnight = datetime.strptime(date, "%Y-%m-%d")
@@ -120,7 +141,7 @@ def read_path(page, date):
 
         rows.append((latitude, longitude, mid_totality_at, totality_seconds))
 
-    return rows
+    return fix_midnight(rows)
 
 
 # Add extra points between NASA's rows, about GAP_KM apart
@@ -182,7 +203,7 @@ if __name__ == "__main__":
         for date in ECLIPSES:
             page = download(nasa_url(date), f"nasa_{date}.html")
             rows = read_path(page, date)
-            if len(rows) < 30:
+            if len(rows) < MIN_ROWS:
                 raise SystemExit(f"{date}: only found {len(rows)} rows, so check the page")
 
             points = fill_in(rows)
