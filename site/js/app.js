@@ -1,7 +1,6 @@
 // The page: loads the data, and keeps the panels and the globe in step.
 
 const NEXT_ECLIPSE = "2027-08-02";
-const FIRST_YEAR = 1995;
 const BIG_CITY = 100000;
 const NEAR_CITY_KM = 150;
 const STREET_SIZE = 900000;  // How big the globe gets when showing a town's streets
@@ -13,7 +12,7 @@ const ROUGH_KM = 150;  // Further than this from a weather spot, a town's estima
 const $ = id => document.getElementById(id);
 
 // What the visitor has chosen
-const state = { eclipse: NEXT_ECLIPSE, start: null, anyDistance: false, town: null, year: 2017, miles: false, popupClosed: false };
+const state = { eclipse: NEXT_ECLIPSE, start: null, anyDistance: false, town: null, miles: false, popupClosed: false };
 
 const data = {};
 let globe;
@@ -353,79 +352,6 @@ function pickNear(place) {
     }
 }
 
-// The past years: did each way of choosing a spot get a clear sky?
-function showYearsChart() {
-    const tests = forEclipse(data.tests);
-    const test = tests[state.year - FIRST_YEAR];
-    const historyClear = test.history_sky === "clear";
-    const longestClear = test.longest_sky === "clear";
-
-    let verdict;
-    if (test.history_spot === test.longest_spot) {
-        verdict = `both picked the same spot. It was ${historyClear ? "clear" : "cloudy"}.`;
-    } else if (historyClear && longestClear) {
-        verdict = "both spots were clear.";
-    } else if (historyClear) {
-        verdict = "only the clearest-past spot was clear.";
-    } else if (longestClear) {
-        verdict = "only the longest-totality spot was clear.";
-    } else {
-        verdict = "both spots were cloudy.";
-    }
-
-    const lastYear = FIRST_YEAR + tests.length - 1;
-    const result = make("p", "In ", { class: "year-result" });
-    result.append(make("strong", state.year), `, ${verdict}`);
-
-    const chart = make("div", "", { class: "years" });
-    chart.append(...makeYearRow("Spot with the clearest past", tests, "history_sky"));
-    chart.append(...makeYearRow("Spot with the longest totality", tests, "longest_sky"));
-
-    const ends = make("div", "", { class: "year-ends" });
-    ends.append(make("span", FIRST_YEAR), make("span", "Gold is clear, purple is cloudy"), make("span", lastYear));
-    chart.append(ends);
-
-    const note = make("p", "Each pick only used the weather from earlier years.", { class: "year-note" });
-    $("years-chart").replaceChildren(make("p", summarizeYears(tests), { class: "year-summary" }), note, chart, result);
-}
-
-// Say in one sentence how often each way of choosing a spot got a clear sky
-function summarizeYears(tests) {
-    const history = tests.filter(test => test.history_sky === "clear").length;
-    const longest = tests.filter(test => test.longest_sky === "clear").length;
-    const years = tests.length;
-
-    if (tests.every(test => test.history_spot === test.longest_spot)) {
-        return `The spot with the clearest past also had the longest totality, and it got a clear sky in ${history} of ${years} years.`;
-    }
-    if (history === longest) {
-        return `Going by past clouds and going for the longest totality both got a clear sky in ${history} of ${years} years.`;
-    }
-    return `Going by past clouds got a clear sky in ${history} of ${years} years, while going for the longest totality got ${longest}.`;
-}
-
-function makeYearRow(title, tests, column) {
-    const row = make("div", "", { class: "year-row" });
-    let clearYears = 0;
-    for (const test of tests) {
-        const clear = test[column] === "clear";
-        clearYears += clear ? 1 : 0;
-        const button = make("button", "", {
-            type: "button",
-            class: clear ? "clear" : "",
-            "aria-pressed": test.year === state.year,
-            "aria-label": `${title}, ${test.year}: ${clear ? "clear" : "cloudy"}`,
-            title: test.year,
-        });
-        button.addEventListener("click", () => {
-            state.year = test.year;
-            showYearsChart();
-        });
-        row.append(button);
-    }
-    return [make("span", title), make("strong", `${clearYears} of ${tests.length} clear`), row];
-}
-
 // The names to show on the map: every city, then the small towns on this path
 function namesForMap() {
     const key = place => `${place.name} ${place.latitude.toFixed(1)}`;
@@ -440,7 +366,6 @@ function pickEclipse(date) {
     globe.setEclipse(data.paths.find(path => path.eclipse_date === date), forEclipse(data.spots));
     globe.cities = namesForMap();
     updateResults();
-    showYearsChart();
 }
 
 // Fill the eclipse menu, with the ones still to come first
@@ -604,14 +529,6 @@ function setUnits(miles) {
     updateResults(false);
 }
 
-// Switch between the two charts
-function showTab(name) {
-    for (const tab of ["path", "years"]) {
-        $(`tab-${tab}`).setAttribute("aria-pressed", tab === name);
-        $(`${tab}-chart`).hidden = tab !== name;
-    }
-}
-
 // Connect every button and box to what it does
 function connectControls() {
     setUpSearch($("intro-city"), city => setStart(city, city !== null));
@@ -660,16 +577,13 @@ function connectControls() {
     $("zoom-out").addEventListener("click", () => globe.zoomBy(1 / 1.5));
     $("whole-path").addEventListener("click", () => globe.moveTo(globe.viewOf(globe.spots)));
 
-    $("tab-path").addEventListener("click", () => showTab("path"));
-    $("tab-years").addEventListener("click", () => showTab("years"));
-
     $("open-about").addEventListener("click", () => $("about").showModal());
     $("close-about").addEventListener("click", () => $("about").close());
     window.addEventListener("resize", () => placeGlobe(0));
 }
 
 async function startPage() {
-    const names = ["world", "paths", "sky", "spots", "tests", "places", "cities"];
+    const names = ["world", "paths", "sky", "spots", "places", "cities"];
     const files = await Promise.all(names.map(loadJson));
     names.forEach((name, i) => data[name] = files[i]);
 
