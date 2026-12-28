@@ -1,0 +1,206 @@
+:root {
+  color-scheme: dark;
+  --page: #0b0711;
+  --panel: #150e1f;
+  --raised: #33234a;
+  --field: #2a1d3b;
+  --text: #fbf4f8;
+  --soft: #d6c6e2;
+  --gold: #ffd08a;
+  --bar-size: 72px;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 15px/1.4 "Schibsted Grotesk", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: var(--soft); }
+a:hover { color: var(--text); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+input[type=text], select {
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--field);
+  border: 0;
+  border-radius: 8px;
+  height: 44px;
+  padding: 0 14px;
+  width: 100%;
+}
+input::placeholder { color: #bfaecd; opacity: 1; }
+
+#stage, #streets, #globe { position: fixed; inset: 0; width: 100%; height: 100%; }
+#globe { touch-action: none; }
+#streets { opacity: 0; transition: opacity 0.4s; }
+#streets.showing { opacity: 1; }
+#streets canvas { position: absolute; left: 0; top: 0; }
+#loading { position: fixed; bottom: 24px; width: 100%; text-align: center; color: var(--soft); }
+
+/* Header */
+header { position: fixed; z-index: 3; left: 24px; right: 24px; top: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+header a, header button { pointer-events: auto; padding: 11px 0; text-decoration: none; font-weight: 500; color: var(--soft); }
+header a:hover, header button:hover { color: var(--text); }
+header nav { display: flex; gap: 24px; }
+#home { font-size: 24px; font-weight: 700; color: var(--text); padding: 6px 0; }
+
+/* Opening screen */
+#intro { position: fixed; left: 0; right: 0; top: clamp(76px, 12vh, 112px); padding: 0 20px; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; z-index: 2; }
+#intro h1 { font-size: clamp(36px, 5vw, 68px); line-height: 1.04; letter-spacing: -0.02em; max-width: 860px; text-wrap: balance; }
+#intro p { margin-top: 16px; font-size: clamp(16px, 1.4vw, 19px); color: #e5d8ee; max-width: 600px; text-wrap: balance; }
+#intro form { pointer-events: auto; width: 100%; max-width: 560px; margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#intro .search { width: min(340px, 100%); }
+#intro input { height: 52px; border-radius: 26px; padding: 0 22px; font-size: 17px; }
+.main-button { height: 52px; padding: 0 26px; border-radius: 26px; background: var(--gold); color: #1c1026; font-size: 17px; font-weight: 600; }
+.main-button:hover { background: #ffe0b2; }
+
+.opening #map, body:not(.opening) #intro { visibility: hidden; opacity: 0; pointer-events: none; }
+#map, #intro { transition: opacity 0.6s; }
+
+/* City suggestions */
+.search { position: relative; }
+.suggestions { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); background: #3a2952; border-radius: 8px; overflow: hidden; text-align: left; }
+.suggestions button { width: 100%; min-height: 44px; padding: 8px 14px; text-align: left; }
+.suggestions .empty { padding: 11px 14px; color: var(--soft); }
+.suggestions button:hover, .suggestions button.chosen { background: #513b6e; }
+
+/* The sidebar, with the search above the charts */
+#sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 400px; background: var(--panel); display: flex; flex-direction: column; }
+#search-panel { flex: 1; padding: 66px 24px 0; display: flex; flex-direction: column; }
+#search-panel > * { flex-shrink: 0; }
+#search-panel > label { font-weight: 500; margin: 12px 0 6px; }
+#search-panel > label:first-child { margin-top: 0; }
+.options { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 6px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 32px; font-weight: 500; }
+.check input { appearance: none; width: 20px; height: 20px; margin: 0; border-radius: 5px; background: #5b4672; }
+.check input:checked { background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231c1026' stroke-width='2.5'%3E%3Cpath d='M5 10.5l3.5 3.5L15 6.5'/%3E%3C/svg%3E"); }
+.units { display: flex; background: var(--field); border-radius: 8px; overflow: hidden; }
+.units button { height: 32px; padding: 0 11px; font-size: 14px; color: var(--soft); }
+.units button[aria-pressed=true] { background: #49355f; color: var(--text); font-weight: 600; }
+
+/* The list of towns, which scrolls when it doesn't fit */
+#search-panel > #results { flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0 -14px 0 -24px; padding: 0 14px 0 24px; }
+#results::-webkit-scrollbar { width: 8px; }
+#results::-webkit-scrollbar-track { background: var(--field); border-radius: 4px; }
+#results::-webkit-scrollbar-thumb { background: #8a6f9f; border-radius: 4px; }
+#results::-webkit-scrollbar-thumb:hover { background: #b79fca; }
+@supports not selector(::-webkit-scrollbar) {
+  #results { scrollbar-color: #8a6f9f var(--field); }
+}
+#results h2 { font-size: 16px; font-weight: 600; margin: 10px 0 4px; }
+#results p { color: var(--soft); font-size: 14px; }
+.columns { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); margin-top: 6px; }
+.place { width: calc(100% + 16px); margin: 0 -8px; min-height: 54px; border-radius: 8px; padding: 6px 8px; text-align: left; display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; }
+.place:hover { background: #211632; }
+.place[aria-pressed=true] { background: var(--raised); }
+.place .pin { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #1c1026; font-size: 14px; font-weight: 700; }
+.place strong { display: block; font-weight: 600; line-height: 1.25; }
+.place strong em { font-style: normal; font-weight: 400; }
+.place small { display: block; font-size: 14px; color: var(--soft); }
+.place b { font-size: 19px; font-weight: 700; }
+
+/* The pop-up beside the selected town */
+#details { position: fixed; width: 262px; padding: 12px 16px; background: var(--panel); border-radius: 10px; }
+#details.away { visibility: hidden; }
+#details h2 { font-size: 17px; line-height: 1.2; padding-right: 26px; }
+#details p { font-size: 14px; color: var(--soft); margin-top: 2px; }
+#details .chance { display: flex; align-items: baseline; gap: 8px; color: var(--text); }
+#details .chance strong { font-size: 30px; font-weight: 700; color: var(--gold); }
+#details a, #details .link { display: inline-block; margin-top: 4px; padding: 6px 0; font-size: 14px; font-weight: 600; text-decoration: underline; color: var(--text); }
+#details .close { position: absolute; right: 4px; top: 4px; width: 36px; height: 36px; font-size: 20px; color: var(--soft); }
+#details .close:hover { color: var(--text); }
+
+/* The key and the map buttons, in the bottom corner */
+#controls { position: fixed; right: 24px; bottom: 28px; background: var(--panel); border-radius: 8px; overflow: hidden; }
+#controls button { width: 44px; height: 44px; display: grid; place-items: center; }
+#controls button:hover { background: var(--raised); }
+#controls svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+#legend { position: fixed; right: 80px; bottom: 28px; padding: 8px 12px; background: var(--panel); border-radius: 8px; display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--soft); }
+#legend span { margin: 0 5px; }
+#legend i { width: 22px; height: 10px; }
+#street-credit { position: fixed; right: 24px; bottom: 6px; font-size: 11px; color: var(--soft); visibility: hidden; }
+#street-credit a { text-decoration: none; }
+body:has(#streets.showing) #street-credit { visibility: visible; }
+
+/* Charts */
+#charts { padding: 6px 24px 20px; min-height: 218px; }
+#charts p { font-size: 14px; color: var(--soft); min-height: 40px; }
+#charts p strong { color: var(--text); }
+.tabs { display: flex; gap: 24px; margin-bottom: 8px; }
+.tabs button { min-height: 42px; padding: 6px 0; font-weight: 600; color: var(--soft); }
+.tabs button[aria-pressed=true] { color: var(--text); box-shadow: inset 0 -3px 0 var(--gold); }
+
+.bars, .bar-names { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; }
+.bars { margin-top: 6px; }
+.bars button { height: var(--bar-size); display: flex; flex-direction: column; justify-content: flex-end; }
+.bars button span { display: block; border-radius: 3px 3px 0 0; }
+.bars button[aria-pressed=true] span { box-shadow: 0 0 0 1px var(--panel), 0 0 0 3px #fff; }
+.bar-names { margin-top: 6px; font-size: 12px; color: var(--soft); text-align: center; white-space: nowrap; min-height: 17px; }
+
+.years { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin-top: 4px; font-size: 14px; }
+.year-row, .year-ends { grid-column: 1 / -1; }
+.year-row { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; }
+.year-row button { height: 18px; border-radius: 2px; background: #49355f; }
+.year-row button.clear { background: var(--gold); }
+.year-row button[aria-pressed=true] { box-shadow: 0 0 0 1px var(--panel), 0 0 0 3px #fff; }
+#charts .year-summary { font-size: 15px; font-weight: 500; color: var(--text); }
+#charts .year-note { font-size: 13px; min-height: 0; margin: 2px 0 6px; }
+#charts .year-result { margin-top: 6px; min-height: 0; }
+.year-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--soft); }
+
+/* About */
+dialog { background: var(--panel); color: var(--text); border: 0; border-radius: 12px; padding: 28px; max-width: 560px; font-size: 16px; line-height: 1.5; }
+dialog::backdrop { background: rgb(5 3 8 / 0.75); }
+dialog p { margin: 12px 0; }
+dialog .credits { font-size: 14px; color: var(--soft); }
+
+/* Short windows: a smaller chart, so the list keeps more room */
+@media (max-height: 760px) {
+  :root { --bar-size: 48px; }
+  #charts { min-height: 0; padding-bottom: 14px; }
+}
+
+/* Very short windows: the whole sidebar scrolls, because the list would be too small */
+@media (max-height: 600px) {
+  #sidebar { overflow-y: auto; }
+  #search-panel, #search-panel > #results { flex: none; overflow: visible; }
+}
+@media (max-width: 1150px) {
+  #sidebar { width: 360px; }
+}
+
+/* Phones and small windows: the globe sits on top, and everything else scrolls below it */
+@media (max-width: 1000px) {
+  body:not(.opening) { overflow: auto; }
+  body:not(.opening) #stage { position: absolute; bottom: auto; height: 52vh; }
+  body:not(.opening) #streets, body:not(.opening) #globe { position: absolute; }
+  body:not(.opening) header { position: absolute; }
+  #map { padding: 52vh 12px 24px; display: grid; gap: 12px; }
+  .opening #map { display: none; }
+  body:not(.opening) #intro { display: none; }
+  #sidebar { display: contents; }
+  .panel { border-radius: 12px; background: var(--panel); }
+  #search-panel { order: 1; padding: 16px; }
+  #search-panel > #results { flex: none; overflow: visible; margin: 0; padding: 0; }
+  #details { order: 2; position: relative; width: auto; }
+  #details .close { display: none; }
+  #charts { order: 3; padding: 6px 16px 16px; }
+  #legend { order: 4; position: static; flex-wrap: wrap; }
+  #controls { position: absolute; top: calc(52vh - 152px); right: 12px; bottom: auto; }
+  #street-credit { position: absolute; top: calc(52vh - 16px); right: 12px; bottom: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

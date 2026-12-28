@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saros: find the clearest sky for a total eclipse</title>
+<meta name="description" content="Find towns in the path of a total solar eclipse with the best chance of a clear sky, using 40 years of cloud data.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="opening">
+
+<div id="stage">
+  <div id="streets"></div>
+  <canvas id="globe" tabindex="0" role="application" aria-label="Globe showing the eclipse path. Drag or use the arrow keys to turn it. Scroll, pinch, or press plus and minus to zoom."></canvas>
+</div>
+
+<header>
+  <a href="#" id="home">Saros</a>
+  <nav>
+    <a href="#map" id="open-map">Map</a>
+    <button type="button" id="open-about">About the data</button>
+  </nav>
+</header>
+
+<!-- The opening screen -->
+<main id="intro">
+  <h1>Find the clearest sky for the next total eclipse</h1>
+  <p id="intro-text"></p>
+  <form id="intro-form">
+    <div class="search">
+      <input type="text" id="intro-city" placeholder="Where are you starting from?" aria-label="Where are you starting from?" autocomplete="off">
+      <ul class="suggestions" hidden></ul>
+    </div>
+    <button type="submit" class="main-button">Find my spot</button>
+  </form>
+</main>
+
+<!-- The map screen -->
+<div id="map">
+  <div id="sidebar">
+    <section id="search-panel" class="panel" aria-label="Search">
+      <label for="eclipse">Eclipse</label>
+      <select id="eclipse"></select>
+
+      <label for="city">Starting from</label>
+      <div class="search">
+        <input type="text" id="city" placeholder="Any city" autocomplete="off">
+        <ul class="suggestions" hidden></ul>
+      </div>
+
+      <div class="options">
+        <label class="check"><input type="checkbox" id="any-distance"> Ignore distance</label>
+        <div class="units" role="group" aria-label="Units">
+          <button type="button" id="use-km" aria-pressed="true">km</button>
+          <button type="button" id="use-miles" aria-pressed="false">miles</button>
+        </div>
+      </div>
+
+      <div id="results" aria-live="polite"></div>
+    </section>
+
+    <section id="charts" class="panel" aria-label="Charts">
+      <div class="tabs">
+        <button type="button" id="tab-path" aria-pressed="true">Clouds on the path</button>
+        <button type="button" id="tab-years" aria-pressed="false">Past years</button>
+      </div>
+      <div id="path-chart"></div>
+      <div id="years-chart" hidden></div>
+    </section>
+  </div>
+
+  <section id="details" class="panel" aria-live="polite"></section>
+
+  <div id="legend" class="panel">
+    <span>Chance of a clear sky</span>
+    <span>0%</span>
+    <i style="background: #80609a"></i><i style="background: #a8658f"></i><i style="background: #d5728a"></i><i style="background: #f39c79"></i><i style="background: #ffd08a"></i>
+    <span>100%</span>
+  </div>
+
+  <div id="controls" class="panel" role="group" aria-label="Map view">
+    <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 18 18"><path d="M9 3v12M3 9h12"/></svg></button>
+    <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 18 18"><path d="M3 9h12"/></svg></button>
+    <button type="button" id="whole-path" aria-label="Show the whole path" title="Show the whole path"><svg viewBox="0 0 18 18"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button>
+  </div>
+
+  <p id="street-credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
+</div>
+
+<dialog id="about">
+  <h2>About the data</h2>
+  <p><strong>Which eclipses are here:</strong> 10 total solar eclipses, made up of 8 from 1999 to 2024 and 2 still to come, in 2027 and 2028. It's a selection, so some total eclipses from those years are missing. Partial and annular eclipses aren't included.</p>
+  <p>Each eclipse path has 20 weather spots. For each one, Saros looks at the clouds in the two weeks around the eclipse date, at the hour of totality, in every year from 1985 to 2024. That makes 560 past days for each spot.</p>
+  <p><strong>What counts as clear:</strong> low and middle clouds each cover 15% of the sky or less. Thin, high clouds are allowed.</p>
+  <p><strong>Towns are estimates.</strong> A town's chance comes from its two nearest weather spots, and its totality from how close it is to the middle of the path. The path itself can be off by a few kilometers, so if a town is near the edge, check NASA's map before you go.</p>
+  <p><strong>These are chances, not promises.</strong> A town with a 30% chance can still get a perfect view, and one with 90% can be cloudy on the day. The numbers only show where the sky is clear more often.</p>
+  <p><strong>Check a live forecast too.</strong> Use Saros to plan months ahead. In the last few days, follow the weather forecast instead, and be ready to move.</p>
+  <p><strong>Protect your eyes.</strong> Wear certified eclipse glasses whenever any part of the Sun is showing.</p>
+  <p class="credits">Clouds: ERA5 data from <a href="https://open-meteo.com/">Open-Meteo</a>, generated using Copernicus Climate Change Service information. Eclipse predictions by Fred Espenak, NASA's GSFC. Towns: <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Map: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Streets: <a href="https://openfreemap.org">OpenFreeMap</a>, <a href="https://www.openmaptiles.org/">OpenMapTiles</a> and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
+  <button type="button" id="close-about" class="main-button">Close</button>
+</dialog>
+
+<p id="loading" role="status">Loading the map…</p>
+
+<script src="vendor/d3-array.min.js"></script>
+<script src="vendor/d3-geo.min.js"></script>
+<script src="js/score.js"></script>
+<script src="js/search.js"></script>
+<script src="js/streets.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
