@@ -690,6 +690,7 @@ async function startPage() {
     $("intro-text").textContent = `${formatDate(NEXT_ECLIPSE)}. See which towns on its path are most likely to be clear, from 40 years of cloud data.`;
     globe = new Globe($("globe"), data.world, place => place.pin ? pickTown(place.pin, false) : pickNear(place));
     globe.placePopup = placePopup;
+    globe.showShadow = document.body.classList.contains("opening");
     globe.streets = new Streets($("streets"), () => globe.changed = true, () => {
         // Without the streets, come back to where there's something to see
         showDetails();
@@ -701,10 +702,10 @@ async function startPage() {
     pickEclipse(NEXT_ECLIPSE);
     placeGlobe(0);
     $("loading").hidden = true;
+    document.body.classList.remove("loading");
 
-    if (location.hash === "#map") {
-        openMap();
-        updateResults();
+    if (location.hash === "#about") {
+        $("about").showModal();
     }
 }
 

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Findings | Saros</title>
+<meta name="description" content="I tested two ways of choosing where to watch a total solar eclipse on 10 paths and 30 years of weather. Going by past clouds won.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="article">
+
+<header>
+  <a href="index.html" id="home"><img src="icon.svg" alt="">Saros</a>
+  <nav>
+    <a href="index.html#map">Map</a>
+    <a href="findings.html" aria-current="page">Findings</a>
+    <a href="index.html#about" id="open-about">About the data</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Findings</h1>
+
+  <p>Totality only lasts a few minutes, and clouds can obscure the entire event. Choosing where to watch means balancing how long totality lasts with how likely the sky is to be clear. I compared two straightforward approaches:</p>
+  <ul>
+    <li><strong>Longest totality:</strong> Choose the location where the Moon covers the Sun for the longest time. This is an obvious option, and the duration can be calculated years in advance, but it does not account for local weather.</li>
+    <li><strong>Clearest past:</strong> Choose the location that has historically had the clearest skies around the eclipse date. Totality might be shorter, but the chances of seeing it could be better.</li>
+  </ul>
+  <p>Choosing a location based on historical cloud cover should improve the odds of seeing the eclipse. The key question is whether that improvement is large enough to justify sacrificing some time in totality.</p>
+
+  <h2>Overall results</h2>
+  <div class="results">
+    <div><strong>84%</strong><i class="dot history"></i>clear at the spot with the clearest past</div>
+    <div><strong>66%</strong><i class="dot longest"></i>clear at the spot with the longest totality</div>
+  </div>
+  <h2>Method</h2>
+  <p>I tested both approaches across 10 eclipse paths, using weather data from 30 different years for each path. This gave me 300 tests in total. For each test, I selected the clearest location using only data from earlier years, without using any weather data from the year being tested.</p>
+  <p>For this website, a sky counts as "clear" when low and middle clouds each cover 15% or less of the sky.</p>
+
+  <h2>Results by eclipse</h2>
+  <p>This chart shows the number of clear-sky years out of 30 for each eclipse path. The clearest-past approach performed better on 6 of the 10 paths. The remaining 4 were ties, because both approaches generally selected the same location.</p>
+  <div class="key">
+    <span><i class="dot history"></i>Clearest past</span>
+    <span><i class="dot longest"></i>Longest totality</span>
+    <span><i class="dot tie"></i>Tie</span>
+  </div>
+  <div id="chart"></div>
+
+  <h2>Uncertainty</h2>
+  <p>The difference between the two approaches was 18 percentage points. However, with only 10 eclipse paths, the estimated advantage could plausibly range from about 7 to 31 percentage points. Even so, the lower end of this range is still above zero, suggesting that choosing based on historical cloud cover is the more promising approach for viewing eclipses.</p>
+  <p>I also tested a stricter definition of clear skies: low and middle clouds each had to cover 10% or less of the sky, while high clouds could cover no more than 50%. Under this definition, the advantage was about 20 percentage points.</p>
+  <div class="range" role="img" aria-label="The gap was 18 points, with a likely range from 7 to 31">
+    <span class="likely"></span>
+    <i class="dot history"></i>
+    <b style="left: 0">0</b>
+    <b style="left: 17.5%">7</b>
+    <b style="left: 45%">18 points</b>
+    <b style="left: 77.5%">31</b>
+  </div>
+
+  <h2>Limitations</h2>
+  <p>These findings come with several limitations:</p>
+  <ul>
+    <li><strong>Only 10 eclipse paths:</strong> The 2008 and 2001 eclipses account for more than half of the overall difference, meaning they have a relatively large influence on the result. Testing more eclipse paths would help establish whether the advantage holds more generally.</li>
+    <li><strong>Estimated cloud cover:</strong> The cloud data come from a weather model rather than direct observations of the sky. Comparing these estimates with satellite images could help establish how accurately they represent actual conditions.</li>
+    <li><strong>Not a forecast:</strong> These results show where skies have historically been clearer, not what the weather will be on eclipse day. Check a live weather forecast in the days leading up to the eclipse as well.</li>
+  </ul>
+
+  <a href="index.html#map" class="main-button">Return to eclipse spots</a>
+</main>
+
+<script src="js/findings.js"></script>
+</body>
+</html>
